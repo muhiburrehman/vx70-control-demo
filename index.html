@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vx70 Control</title>
+<style>
+:root{--face:#f0f0f0;--ink:#1a1a1a;--muted:#5c5c5c;--line:#c9c9c9;--accent:#0b5cad}
+*{box-sizing:border-box}body{margin:0;background:#3a4a57;color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;font-size:14px}
+button,input,select{font:inherit}.desktop{height:100dvh;min-height:100dvh;padding:0;display:flex}
+.window{flex:1;width:100%;height:100%;background:var(--face);border:none;border-radius:0;overflow:hidden;display:flex;flex-direction:column;box-shadow:none}
+.titlebar{display:flex;gap:.55rem;align-items:center;padding:.42rem .7rem;background:linear-gradient(180deg,#fdfdfd,#e9e9e9);border-bottom:1px solid var(--line);font-size:.86rem}
+.app-ico{width:1.15rem;height:1.15rem;border-radius:3px;display:grid;place-items:center;background:linear-gradient(135deg,#0b5cad,#38bdf8);color:#fff;font-weight:900;font-size:.72rem}
+.win-btns{margin-left:auto;display:flex;gap:.35rem}.win-btns span{width:1.9rem;height:1.25rem;display:grid;place-items:center;border:1px solid var(--line);background:#fff;border-radius:3px;font-size:.72rem;color:var(--muted)}
+.menubar{display:flex;gap:1.15rem;padding:.38rem .8rem;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.toolbar{display:flex;gap:.45rem;flex-wrap:wrap;padding:.55rem .8rem;background:#e7e7e7;border-bottom:1px solid var(--line)}
+.btn{border:1px solid #adadad;background:linear-gradient(180deg,#fff,#ececec);border-radius:4px;padding:.42rem 1.05rem;cursor:pointer;min-width:6.2rem;transition:background .15s,transform .12s}
+.btn:hover{background:linear-gradient(180deg,#eaf4ff,#d6e9fb);border-color:#7fb2e0}.btn:active{transform:translateY(1px)}
+.btn.primary{border-color:#0b5cad;background:linear-gradient(180deg,#2f86d6,#0b5cad);color:#fff;font-weight:700}
+.btn.active{border-color:#0b5cad;background:#d6e9fb;font-weight:700}
+.work{flex:1;padding:1rem;overflow:auto}
+.statusbar{display:flex;gap:1.4rem;flex-wrap:wrap;padding:.4rem .8rem;background:#fff;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
+.view{display:none}.view.active{display:block;animation:in .45s cubic-bezier(.22,1,.36,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.home{position:relative;min-height:26rem;border:1px solid var(--line);background:#e9e9e9;display:grid;place-items:center;overflow:hidden;padding:2rem;text-align:center}
+.home h1{font-size:clamp(2.6rem,7vw,4.6rem);font-weight:300;margin:0;color:#333}.home p{color:var(--muted)}
+.tile{position:absolute;width:4.6rem;height:4.6rem;border-radius:10px;opacity:.92;animation:floaty 7s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.panel{background:#fff;border:1px solid var(--line);padding:1rem;margin-bottom:1rem}
+.panel h2{margin:0 0 .9rem;font-size:1.05rem}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.85rem 1.4rem}
+.field{display:grid;gap:.28rem}.field label{font-size:.84rem}
+.field input,.field select{border:none;border-bottom:1px solid #9a9a9a;background:transparent;padding:.38rem .15rem}
+.field input:focus,.field select:focus{outline:none;border-bottom:2px solid var(--accent)}
+.field input.boxed{border:1px solid #9a9a9a;background:#fff;padding:.45rem .6rem;border-radius:3px}
+.table-wrap{overflow:auto;border:1px solid var(--line);background:#e3e3e3;min-height:11rem}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border-right:1px solid #e2e2e2;border-bottom:1px solid #e2e2e2;padding:.48rem .6rem;text-align:left;white-space:nowrap}
+th{background:#f7f7f7;font-size:.78rem;text-transform:uppercase;color:#444}
+tbody tr:hover{background:#eef5fd}tr.flash{animation:flash 1s ease}
+@keyframes flash{0%{background:#bfdbfe}100%{background:transparent}}
+input.qty{width:5.2rem;border:1px solid #bdbdbd;border-radius:3px;padding:.28rem .45rem;text-align:center}
+.receive-layout{display:grid;grid-template-columns:minmax(0,1fr) 13.5rem;gap:1rem;align-items:start}
+@media(max-width:820px){.receive-layout{grid-template-columns:1fr}}
+.square-box{aspect-ratio:1;border:3px solid #8a8a8a;border-radius:10px;background:#d4d4d8;display:grid;place-items:center;text-align:center;padding:1rem;color:#fff;transition:background .3s;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35),0 10px 26px rgba(0,0,0,.18)}
+.square-box.pop{animation:pop .4s cubic-bezier(.22,1,.36,1)}@keyframes pop{40%{transform:scale(1.07)}}
+.square-box .big{font-size:1.35rem;font-weight:900;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.square-box .small{font-size:.85rem;margin-top:.4rem}
+.line-square{width:1.55rem;height:1.55rem;border:2px solid #8a8a8a;border-radius:4px;display:inline-block;vertical-align:middle;transition:background .3s}
+.legend{display:grid;gap:.5rem;margin-top:1rem;background:#fff;border:1px solid var(--line);padding:.85rem}
+.legend div{display:flex;align-items:center;gap:.6rem}
+.scan-row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:end;margin-top:1.1rem}
+.scan-row .field{flex:1 1 16rem}
+.progress{height:.8rem;background:#e5e5e5;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#0b5cad,#38bdf8);transition:width .5s}
+.notice{border:1px solid #a9dfba;background:#e9f9ee;padding:.75rem 1rem;margin-bottom:1rem}
+.notice.error{border-color:#f3b8b8;background:#fdecec}
+.checks{display:flex;gap:1.6rem;flex-wrap:wrap}.checks label{display:flex;gap:.45rem;align-items:center}
+.overlay{position:fixed;inset:0;background:rgba(30,40,50,.45);display:none;place-items:center;z-index:50;padding:1rem}
+.overlay.show{display:grid}
+.dialog{background:var(--face);border:1px solid #7a7a7a;border-radius:6px;width:min(28rem,100%);box-shadow:0 24px 60px rgba(0,0,0,.4);animation:in .35s ease}
+.dialog .body{padding:1.2rem;display:grid;gap:.55rem;text-align:center}
+.dialog .actions{display:flex;justify-content:center;gap:.8rem;padding:0 1.2rem 1.2rem}
+.link{color:var(--accent);font-weight:650}
+.stack{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin:1rem 0}
+.chip{background:#1c1917;color:#fff;border-radius:999px;padding:.35rem .85rem;font-size:.85rem;font-weight:700}
+
+table.excel{border-collapse:collapse;background:#fff;width:100%}
+table.excel th,table.excel td{border:1px solid #b8b8b8;padding:0}
+table.excel th{background:#f2f2f2;padding:.45rem .6rem;text-align:left;font-size:.8rem}
+table.excel td.row-no{background:#f2f2f2;text-align:center;width:3rem;color:#444;font-weight:650;padding:.35rem}
+table.excel input{width:100%;border:none;padding:.45rem .6rem;background:transparent}
+table.excel input:focus{outline:2px solid var(--accent);outline-offset:-2px;background:#eaf4ff}
+table.excel input.num{text-align:right}
+table.excel tfoot td{background:#f7f7f7;font-weight:800;padding:.45rem .6rem}
+.po-doc{background:#fff;color:#000;border:1px solid #999;padding:2rem 2.4rem;position:relative;font-family:Arial,Helvetica,sans-serif}
+.po-page-no{position:absolute;top:1.4rem;right:2.4rem;font-size:.85rem}
+.po-brand{text-align:center;font-size:1.65rem;margin:.4rem 0 1.1rem}
+.po-number{text-align:center;font-weight:800;margin-bottom:1rem}
+.po-dates{display:flex;justify-content:space-around;gap:1rem;font-weight:800;margin-bottom:.7rem;flex-wrap:wrap}
+.po-boxes{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-bottom:2.2rem}
+@media(max-width:760px){.po-boxes{grid-template-columns:1fr}}
+.po-box{border:2px solid #000;min-height:11rem}
+.po-box-title{border-bottom:2px solid #000;padding:.25rem .5rem;font-weight:700}
+.po-box table{border-collapse:collapse}
+.po-box th,.po-box td{text-align:left;vertical-align:top;padding:.22rem .5rem;font-size:.92rem}
+.po-box th{width:7.5rem}
+table.po-lines{width:100%;border-collapse:collapse;margin-bottom:2.6rem}
+table.po-lines th,table.po-lines td{border:1px solid #000;padding:.28rem .5rem;text-align:left;font-size:.92rem}
+table.po-lines thead th{background:#f0f0f0}
+.po-sign{margin:0 0 2.4rem 6rem}.po-sign-line{border-top:2px solid #000;width:11rem;margin-bottom:.35rem}
+.po-note{margin:1.2rem 0}
+table.po-summary{border-collapse:collapse;margin:2.4rem 0 1rem}
+table.po-summary th,table.po-summary td{padding:.3rem 1.1rem .3rem 0;text-align:right;font-size:.92rem}
+table.po-summary th{border-bottom:2px solid #000;vertical-align:bottom}
+table.po-summary th:first-child,table.po-summary td:first-child{text-align:left}
+.popup{width:min(62rem,100%)}
+.popup-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;text-align:left}
+@media(max-width:760px){.popup-grid{grid-template-columns:1fr}}
+.dialog .body{text-align:left}
+@media print{
+  body{background:#fff}.desktop{padding:0}
+  .titlebar,.menubar,.toolbar,.statusbar,.no-print{display:none!important}
+  .window{border:none;box-shadow:none;border-radius:0}
+  .work{padding:0;overflow:visible}.po-doc{border:none;padding:0}
+  @page{size:A4 landscape;margin:12mm}
+}
+
+input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+.work{overflow-y:scroll;scrollbar-gutter:stable}
+.dialog{max-height:92dvh;overflow-y:auto}
+.table-wrap{max-height:26rem;overflow:auto}
+.work::-webkit-scrollbar,.dialog::-webkit-scrollbar,.table-wrap::-webkit-scrollbar{width:14px;height:14px}
+.work::-webkit-scrollbar-thumb,.dialog::-webkit-scrollbar-thumb,.table-wrap::-webkit-scrollbar-thumb{background:#a8a8a8;border:3px solid var(--face);border-radius:99px}
+.work::-webkit-scrollbar-track,.dialog::-webkit-scrollbar-track,.table-wrap::-webkit-scrollbar-track{background:#e2e2e2}
+.win-close{cursor:pointer}.win-close:hover{background:#e81123!important;color:#fff!important}
+.print-preview{width:min(72rem,100%)}
+
+.btn.nav-arrow{min-width:2.9rem;font-size:1.05rem;font-weight:800}
+.btn.nav-arrow:hover:not(:disabled){background:linear-gradient(180deg,#eaf4ff,#d6e9fb);border-color:#7fb2e0;color:var(--ink)}
+.btn.nav-arrow.active{background:#d6e9fb;border-color:#0b5cad;color:var(--ink)}
+.btn.nav-arrow:disabled{opacity:.45;cursor:not-allowed}
+.auto-gen{display:flex;align-items:center;gap:.45rem;font-weight:700;cursor:pointer;padding:.35rem .6rem;border:1px solid var(--line);border-radius:4px;background:#fff}
+.auto-gen:hover{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.menu-wrap{position:relative;display:inline-block}
+.menubar button{background:none;border:none;padding:.15rem .35rem;cursor:pointer;font:inherit}
+.menubar button:hover,.menubar button.active{color:var(--ink);font-weight:700;background:#d6e9fb;border-radius:3px}
+.dropdown{position:absolute;top:calc(100% + 6px);left:0;z-index:80;min-width:15rem;background:#fff;border:1px solid #9a9a9a;box-shadow:0 16px 40px rgba(0,0,0,.28);padding:.35rem;display:none}
+.dropdown.show{display:grid;animation:in .22s ease}
+.dropdown button{text-align:left;background:none;border:none;padding:.55rem .8rem;cursor:pointer;border-radius:3px;font-size:.92rem}
+.dropdown button:hover{background:#2563eb;color:#fff}
+
+table.excel.wide{min-width:118rem}
+table.excel th{position:sticky;top:0;z-index:2}
+table.excel tr.filter-row th{top:2.35rem;background:#e8f0fe;padding:.25rem}
+table.excel tr.filter-row input,table.excel tr.filter-row select{width:100%;padding:.3rem .4rem;border:1px solid #b6c6e3;border-radius:3px;background:#fff;font-size:.82rem}
+table.excel td.sale{background:#f7faff;text-align:right;padding-right:.5rem;color:#334155}
+.vendor-list{max-height:11rem;overflow-y:auto;border:1px solid var(--line);background:#fff}
+.vendor-list button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #eee;padding:.5rem .7rem;cursor:pointer}
+.vendor-list button:hover,.vendor-list button.selected{background:#2563eb;color:#fff}
+
+table.excel input[readonly]{background:#f3f4f6;color:#374151;cursor:default}
+.cell-dot{display:flex;gap:.25rem}.cell-dot input{flex:1;min-width:0}
+.dot-btn{flex:none;width:1.9rem;border:1px solid var(--line);background:#fff;border-radius:3px;cursor:pointer;font-weight:800}
+.dot-btn:hover{background:#2563eb;color:#fff;border-color:#1d4ed8}
+.search-results{max-height:20rem;overflow-y:auto;border:1px solid var(--line);background:#fff;margin-top:.7rem}
+.search-results button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #eee;padding:.65rem .8rem;cursor:pointer}
+.search-results button:hover{background:#2563eb;color:#fff}
+.day-select{width:100%;padding:.3rem;border:1px solid #b6c6e3;border-radius:3px;background:#fff;font-weight:700}
+.th-dot{background:none;border:none;font:inherit;font-weight:800;cursor:pointer;padding:0}.th-dot:hover{color:#2563eb}.th-dot .dot{color:#2563eb}
+body{background:radial-gradient(60rem 34rem at 12% -10%,rgba(56,189,248,.38),transparent 60%),radial-gradient(52rem 30rem at 105% 8%,rgba(37,99,235,.42),transparent 62%),radial-gradient(44rem 28rem at 50% 115%,rgba(20,184,166,.30),transparent 60%),linear-gradient(135deg,#071426,#0b2a4a 42%,#0e3a5c 68%,#071426);background-size:140% 140%,140% 140%,140% 140%,220% 220%;animation:vx70bg 18s ease-in-out infinite alternate}
+@keyframes vx70bg{from{background-position:0% 0%,100% 0%,50% 100%,0% 50%}to{background-position:18% 22%,82% 18%,38% 82%,100% 50%}}
+@media (prefers-reduced-motion:reduce){body{animation:none}}
+.desktop{padding:0!important;min-height:100dvh}.window{border:none!important;border-radius:0!important;box-shadow:none!important;min-height:100dvh;width:100%}
+.win-btns button{width:1.9rem;height:1.25rem;display:grid;place-items:center;border:1px solid var(--line);background:#fff;border-radius:3px;font-size:.72rem;color:var(--muted);cursor:pointer;padding:0}
+.win-btns button:hover{background:#d6e9fb;border-color:#7fb2e0;color:var(--ink)}
+.win-btns button.win-close-btn:hover{background:#e81123;border-color:#e81123;color:#fff}
+body.window-restored .desktop{padding:1.2rem!important}
+body.window-restored .window{border:1px solid #7a7a7a!important;border-radius:8px!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important;min-height:0}
+#taskbar{position:fixed;left:0;right:0;bottom:0;z-index:200;display:none;align-items:center;gap:.6rem;padding:.45rem .8rem;background:rgba(7,20,38,.92);color:#fff}
+#taskbar.show{display:flex}
+#closedScreen{position:fixed;inset:0;z-index:210;display:none;place-items:center;text-align:center;color:#fff;padding:2rem}
+#closedScreen.show{display:grid}
+#authScreen{position:fixed;inset:0;z-index:150;display:none}
+#authScreen.show{display:flex}
+.auth-card{width:min(26rem,92vw);margin:auto;background:#fff;border:1px solid var(--line);padding:1.4rem;box-shadow:0 24px 60px rgba(0,0,0,.25);text-align:left}
+.auth-tabs{display:flex;gap:.5rem;margin-bottom:1rem}
+.auth-tabs .btn{flex:1}
+.auth-error{border:1px solid #f3b8b8;background:#fdecec;padding:.6rem .8rem;margin-bottom:.8rem;display:none}
+.auth-ok{border:1px solid #a9dfba;background:#e9f9ee;padding:.6rem .8rem;margin-bottom:.8rem;display:none}
+</style>
+</head>
+<body>
+<div class="desktop"><div class="window">
+  <div class="titlebar"><span class="app-ico">D</span><span id="winTitle">Vx70 Control</span>
+    <span class="win-btns"><button data-win="min" title="Minimize" aria-label="Minimize">—</button><button data-win="max" title="Maximize / Restore" aria-label="Maximize or restore">▢</button><button data-win="close" class="win-close-btn" title="Close" aria-label="Close">✕</button></span></div>
+  <nav class="menubar" id="menubar">
+    <span class="menu-wrap"><button data-menu="fileMenu">File</button>
+      <span class="dropdown" id="fileMenu">
+        <button data-nav="saved-files">Saved Files (Date Wise)</button>
+        <button data-nav="gen-po">Generate PO</button>
+        <button id="menuPrint">Print / Download PDF</button>
+        <button data-nav="home">Home</button>
+      </span></span>
+    <span class="menu-wrap"><button data-menu="invMenu">Inventory</button>
+      <span class="dropdown" id="invMenu">
+        <button data-nav="gen-po">Generate PO</button>
+        <button data-nav="gen-to">Generate TO</button>
+        <button data-nav="po-rec">PO Receiving</button>
+        <button data-nav="transfer-list">Transfer List</button>
+        <button data-nav="to-rec">TO Receiving</button>
+      </span></span>
+    <span class="menu-wrap"><button data-menu="repMenu">Reports</button>
+      <span class="dropdown" id="repMenu">
+        <button data-nav="reports">Receiving Report</button>
+        <button data-nav="reports">Vendor Report</button>
+        <button data-nav="reports">Stock Summary</button>
+        <button data-nav="saved-files">Saved Files (Date Wise)</button>
+      </span></span>
+    <span class="menu-wrap"><button data-menu="winMenu">Windows</button>
+      <span class="dropdown" id="winMenu">
+        <button data-nav="home">Home</button>
+        <button data-nav="gen-po">Generate PO</button>
+        <button data-nav="po-rec">PO Receiving</button>
+        <button data-nav="gen-to">Generate TO</button>
+        <button data-nav="transfer-list">Transfer List</button>
+        <button data-nav="to-rec">TO Receiving</button>
+        <button data-nav="saved-files">Saved Files</button>
+        <button data-nav="reports">Reports</button>
+      </span></span>
+  </nav>
+  <div class="toolbar" id="toolbar">
+    <button class="btn nav-arrow" id="backBtn" title="Back — previous page" aria-label="Back">←</button>
+    <button class="btn nav-arrow" id="forwardBtn" title="Forward — next page" aria-label="Forward">→</button>
+    <button class="btn nav-arrow" data-view="home" title="Home">⌂ Home</button>
+    <button class="btn" data-view="gen-po">Generate PO</button>
+    <button class="btn" data-view="po-rec">PO Receiving</button>
+    <button class="btn" data-view="gen-to">Generate TO</button>
+    <button class="btn" data-view="transfer-list">Transfer List</button>
+    <button class="btn" data-view="to-rec">TO Receiving</button>
+    <label class="auto-gen" title="Auto generate PO / TO number">
+      <input type="checkbox" id="autoGenToggle" checked> Auto Generate PO No
+    </label>
+  </div>
+  <main class="work" id="work"></main>
+  <footer class="statusbar"><span>Warehouse <b>DML</b></span><span>Environment <b>AX.PROD</b></span>
+    <span style="margin-left:auto"><b>Vx70 Control</b></span></footer>
+</div></div>
+
+<div class="overlay" id="overlay"><div class="dialog">
+  <div class="titlebar"><span class="app-ico">D</span><span>Download Master Data</span><span class="win-btns"><span>✕</span></span></div>
+  <div class="body" id="dialogBody"></div>
+  <div class="actions"><button class="btn" id="getDataBtn" disabled>Get Data</button><button class="btn" id="closeDialog">Close</button></div>
+</div></div>
+
+<script>
+const COLORS={over:"#2563eb",under:"#eab308",exact:"#16a34a","not-in-order":"#dc2626",pending:"#d4d4d8"};
+const LABELS={over:"Over quantity",under:"Short quantity",exact:"Exact quantity","not-in-order":"Not in order",pending:"Not received yet"};
+function lineStatus(o,r){if(r<=0)return"pending";if(r>o)return"over";if(r<o)return"under";return"exact";}
+let orders=JSON.parse(localStorage.getItem("vx70-orders")||"null")||[
+ {id:"PO-000472801",kind:"PO",from:"Al-Fateh Distributors",to:"DML",date:"2026-12-12",status:"Open",lines:[
+  {item:"ITM-1001",barcode:"896400100101",description:"Cooking Oil 5L",department:"Grocery",category:"Edible Oil",price:2850,qtyOrdered:10,qtyReceived:0},
+  {item:"ITM-1002",barcode:"896400100102",description:"Basmati Rice 10kg",department:"Grocery",category:"Rice",price:4200,qtyOrdered:6,qtyReceived:0},
+  {item:"ITM-1003",barcode:"896400100103",description:"Sugar 5kg",department:"Grocery",category:"Sugar",price:890,qtyOrdered:20,qtyReceived:0},
+  {item:"ITM-1004",barcode:"896400100104",description:"Tea Pack 950g",department:"Beverages",category:"Tea",price:1650,qtyOrdered:12,qtyReceived:0}]},
+ {id:"PO-000472802",kind:"PO",from:"Fresh Farms (Pvt) Ltd",to:"DML",date:"2026-12-13",status:"Open",lines:[
+  {item:"ITM-2001",barcode:"896400200201",description:"Milk 1L (12 pack)",department:"Dairy",category:"Milk",price:3240,qtyOrdered:8,qtyReceived:0},
+  {item:"ITM-2002",barcode:"896400200202",description:"Yogurt 400g",department:"Dairy",category:"Yogurt",price:280,qtyOrdered:24,qtyReceived:0}]},
+ {id:"TO-000472813",kind:"TO",from:"CRST",to:"DML",date:"2026-12-11",status:"Shipped",lines:[
+  {item:"ITM-3001",barcode:"896400300301",description:"Shampoo 400ml",department:"Personal Care",category:"Hair Care",price:720,qtyOrdered:15,qtyReceived:0},
+  {item:"ITM-3002",barcode:"896400300302",description:"Soap Bar (4 pack)",department:"Personal Care",category:"Soap",price:460,qtyOrdered:30,qtyReceived:0},
+  {item:"ITM-3003",barcode:"896400300303",description:"Toothpaste 150g",department:"Personal Care",category:"Oral Care",price:390,qtyOrdered:18,qtyReceived:0}]},
+ {id:"TO-000472814",kind:"TO",from:"LHR-WH",to:"DML",date:"2026-12-13",status:"Shipped",lines:[
+  {item:"ITM-4001",barcode:"896400400401",description:"Detergent Powder 3kg",department:"Household",category:"Laundry",price:1980,qtyOrdered:9,qtyReceived:0},
+  {item:"ITM-4002",barcode:"896400400402",description:"Dishwash Liquid 1L",department:"Household",category:"Kitchen Care",price:540,qtyOrdered:14,qtyReceived:0}]}
+];
+const save=()=>localStorage.setItem("vx70-orders",JSON.stringify(orders));
+const work=document.getElementById("work");
+const TITLES={home:"Vx70 Control","gen-po":"Vx70 Control - [Generate Purchase Order]","po-rec":"Vx70 Control - [PO Receiving]","gen-to":"Vx70 Control - [Generate Transfer Order]","transfer-list":"Vx70 Control - [Inventory Transfer List]","to-rec":"Vx70 Control - [Transfer Stock Count]","saved-files":"Vx70 Control - [Saved Files]","reports":"Vx70 Control - [Reports]"};
+let navHistory=["home"],navIndex=0,autoGenerate=true;
+let currentView="home";
+function show(view,fromHistory){
+  if(!fromHistory&&view!==currentView){
+    navHistory=navHistory.slice(0,navIndex+1);
+    navHistory.push(view);
+    navIndex=navHistory.length-1;
+  }
+  currentView=view;
+  const back=document.getElementById("backBtn"),fwd=document.getElementById("forwardBtn");
+  if(back)back.disabled=navIndex<=0;
+  if(fwd)fwd.disabled=navIndex>=navHistory.length-1;
+  document.getElementById("winTitle").textContent=TITLES[view];
+  document.querySelectorAll("#toolbar .btn").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+  if(view==="home")renderHome();
+  if(view==="gen-po")renderGenerate("PO");
+  if(view==="gen-to")renderGenerate("TO");
+  if(view==="po-rec")renderReceiving("PO");
+  if(view==="to-rec")renderReceiving("TO");
+  if(view==="transfer-list")renderTransferList();
+  if(view==="saved-files")renderSavedFiles();
+  if(view==="reports")renderReports();
+}
+document.getElementById("toolbar").addEventListener("click",e=>{
+  const b=e.target.closest("[data-view]");if(b)show(b.dataset.view);
+});
+
+function renderHome(){
+  const tiles=[["#7dd3fc","6%","12%"],["#a78bfa","22%","6%"],["#2dd4bf","42%","10%"],["#f59e0b","62%","6%"],["#84cc16","82%","14%"],["#38bdf8","10%","62%"],["#e879f9","24%","78%"],["#fbbf24","44%","84%"],["#fb7185","66%","78%"],["#60a5fa","84%","60%"]];
+  work.innerHTML=`<section class="view active"><div class="home">
+    ${tiles.map((t,i)=>`<span class="tile" style="background:${t[0]};left:${t[1]};top:${t[2]};animation-delay:${i*.35}s"></span>`).join("")}
+    <div style="position:relative">
+      <h1>Vx70 <b>Control</b></h1>
+      <p>Purchase Orders, Transfer Orders, and barcode stock receiving.</p>
+      
+      <div style="display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center">
+        <button class="btn primary" id="dlBtn">Download Master Data</button>
+        <button class="btn" onclick="show('po-rec')">PO Receiving</button>
+        <button class="btn" onclick="show('to-rec')">TO Receiving</button>
+      </div>
+    </div></div></section>`;
+  document.getElementById("dlBtn").addEventListener("click",downloadMasterData);
+}
+function downloadMasterData(){
+  const overlay=document.getElementById("overlay"),body=document.getElementById("dialogBody"),get=document.getElementById("getDataBtn");
+  const start=new Date();
+  overlay.classList.add("show");get.disabled=true;
+  body.innerHTML=`<div>Start Datetime : <b>${start.toLocaleString()}</b></div>
+    <div class="progress"><i style="width:72%"></i></div><div class="link">Downloading master data…</div>`;
+  setTimeout(()=>{
+    body.innerHTML=`<div>Start Datetime : <b>${start.toLocaleString()}</b></div>
+      <div>End Datetime : <b>${new Date().toLocaleString()}</b></div>
+      <div class="link">Downloading has been completed</div>`;
+    get.disabled=false;
+  },1800);
+}
+document.getElementById("closeDialog").addEventListener("click",()=>document.getElementById("overlay").classList.remove("show"));
+document.getElementById("getDataBtn").addEventListener("click",()=>{
+  document.getElementById("overlay").classList.remove("show");show("transfer-list");
+});
+
+function orderSequence(id){
+  const m=id.match(/^[A-Z]+-(\d+)(?:-\d+)?$/i);
+  return m?Number(m[1]):0;
+}
+function formatOrderNumber(kind,seq){return kind+"-"+String(seq).padStart(6,"0")+"-9";}
+function nextNumber(kind){
+  const max=orders.filter(o=>o.kind===kind).reduce((h,o)=>Math.max(h,orderSequence(o.id)),604752);
+  return formatOrderNumber(kind,max+1);
+}
+function invItem(vendor,barcode,afp,category,subCategory,description,uom,costPrice,sellPrice,sales60,sales30,sales15,daily,ndi){
+  return {vendor,barcode,afp,category,subCategory,description,uom,costPrice,sellPrice,sales60,sales30,sales15,
+    salesByDay:Array.from({length:10},(_,i)=>Math.max(0,daily+((i*7)%5)-2)),ndi};
+}
+const inventory=[
+ invItem("K&N FOODS PVT LIMITED 0001","8964000163375","AFP-1001","Food","Frozen","K&N BREAST FILLET (S) 500 GM","Pcs",521.29,649,412,226,118,9,140),
+ invItem("K&N FOODS PVT LIMITED 0001","8964000769881","AFP-1002","Food","Frozen","K&N CHAPLI KABAB 300 GM 4 PC","Pcs",448.48,559,356,191,99,7,110),
+ invItem("K&N FOODS PVT LIMITED 0001","8964000163030","AFP-1003","Food","Frozen","K&N NUGGETS 43 TO 45 PCS 1 KG","KG",1161.78,1449,298,164,86,6,95),
+ invItem("K&N FOODS PVT LIMITED 0001","8964000769652","AFP-1004","Food","Frozen","K&N SEEKH KABAB FAMILY PACK 36 PCS 1.08 KG","KG",1815.28,2249,187,102,54,4,60),
+ invItem("FRESH FARMS DAIRY","8964000112233","AFP-2001","Food","Milk & Dairy","FRESH MILK 1 LITRE","Pcs",218,260,2840,1495,762,52,820),
+ invItem("FRESH FARMS DAIRY","8964000112240","AFP-2002","Food","Milk & Dairy","YOGURT 400 GM","Pcs",132,165,1610,845,431,29,470),
+ invItem("FRESH FARMS DAIRY","8964000112257","AFP-2003","Food","Milk & Dairy","CHEESE SLICES 200 GM","Pcs",386,479,640,338,176,12,195),
+ invItem("AL-FATEH DISTRIBUTORS","8964000223344","AFP-3001","Food","Grocery","BASMATI RICE 5 KG","KG",1890,2299,920,488,251,17,275),
+ invItem("AL-FATEH DISTRIBUTORS","8964000223351","AFP-3002","Food","Grocery","COOKING OIL 3 LITRE","Pcs",1645,1949,1185,621,319,22,350),
+ invItem("AL-FATEH DISTRIBUTORS","8964000223368","AFP-3003","Food","Grocery","SUGAR 1 KG","KG",148,175,1960,1032,528,36,580),
+ invItem("PEPSI COLA BOTTLERS","8964000334455","AFP-4001","Food","Beverages","COLA DRINK 1.5 LITRE","Pcs",168,210,2215,1178,604,41,665),
+ invItem("PEPSI COLA BOTTLERS","8964000334462","AFP-4002","Food","Beverages","MANGO JUICE 1 LITRE","Pcs",244,299,874,462,238,16,260),
+ invItem("UNILEVER PAKISTAN","8964000445566","AFP-5001","Non-Food","Personal Care","SHAMPOO 360 ML","Pcs",512,649,486,259,134,9,150),
+ invItem("UNILEVER PAKISTAN","8964000445573","AFP-5002","Non-Food","Personal Care","SOAP BAR 130 GM","Pcs",96,125,1325,701,359,24,395),
+ invItem("AL-FATEH DISTRIBUTORS","8964000556677","AFP-6001","Non-Food","Household","DETERGENT POWDER 1 KG","KG",438,549,765,404,209,14,230),
+ invItem("AL-FATEH DISTRIBUTORS","8964000556684","AFP-6002","Non-Food","Household","DISHWASH LIQUID 500 ML","Pcs",214,269,598,318,164,11,180)
+];
+const invCategories=[...new Set(inventory.map(i=>i.category))];
+const invSubCategories=[...new Set(inventory.map(i=>i.subCategory))];
+function lineFromInventory(it,qty){
+  return {item:it.afp,vendor:it.vendor,barcode:it.barcode,description:it.description,department:"",category:it.category,
+    subCategory:it.subCategory,afp:it.afp,uom:it.uom,qtyOrdered:qty||10,price:it.costPrice,
+    sellPrice:it.sellPrice,sales60:it.sales60,sales30:it.sales30,sales15:it.sales15,
+    salesByDay:it.salesByDay,ndi:it.ndi,qtyReceived:0};
+}
+let vendors=JSON.parse(localStorage.getItem("vx70-vendors")||"null")||[
+ {code:"AFV-000220",name:"K&N FOODS PVT LIMITED 0001",address:"LHR, Punjab 5400\nPAK",ntn:"4269497-3",strn:"0300426949714",entity:"Zubaida Associates"},
+ {code:"AFV-000101",name:"AL-FATEH DISTRIBUTORS",address:"DHA Phase 6, Lahore, Punjab\nPAK",ntn:"",strn:"",entity:""}
+];
+let purchaser=JSON.parse(localStorage.getItem("vx70-purchaser")||"null")||
+ {brandName:"Al-Fatah Shopping Mall",shipTo:"DML",address:"Sector A DHA Phase 6, Lahore, Punjab\nLHR, Punjab\nPAK",otherWarehouse:"",rfqId:"",quoteId:""};
+const saveVendors=()=>localStorage.setItem("vx70-vendors",JSON.stringify(vendors));
+let branches=JSON.parse(localStorage.getItem("vx70-branches")||"null")||[
+ {code:"DML",name:"Dolmen Mall Lahore",address:"Sector A DHA Phase 6, Lahore, Punjab\nLHR, Punjab\nPAK",otherWarehouse:""},
+ {code:"CRST",name:"CRST Warehouse",address:"CRST, Lahore, Punjab\nPAK",otherWarehouse:""},
+ {code:"LHR-WH",name:"Lahore Warehouse",address:"Industrial Estate, Lahore, Punjab\nPAK",otherWarehouse:""}
+];
+const saveBranches=()=>localStorage.setItem("vx70-branches",JSON.stringify(branches));
+const savePurchaser=()=>localStorage.setItem("vx70-purchaser",JSON.stringify(purchaser));
+const fmt2=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate=iso=>{if(!iso)return"";const[y,m,d]=iso.split("-").map(Number);return m+"/"+d+"/"+y;};
+
+function renderGenerate(kind){
+  const isPo=kind==="PO";
+  let vendor={...vendors[0]};
+  let buyer={...purchaser};
+  let lines=inventory.map(it=>lineFromInventory(it));
+  let generatedNumber=nextNumber(kind);
+  const today=new Date().toISOString().slice(0,10);
+  const delivery=new Date(Date.now()+6*864e5).toISOString().slice(0,10);
+
+  work.innerHTML=`<section class="view active">
+    <div class="panel no-print"><h2>${isPo?"Generate Purchase Order (PO)":"Generate Transfer Order (TO)"}</h2>
+      <div id="genMsg"></div>
+      <div class="form-grid">
+        <div class="field"><label>${kind} Number ${autoGenerate?"(Auto Generate ON)":"(Manual — type your number)"} :</label>
+        ${autoGenerate
+          ?`<input value="${generatedNumber}" readonly>`
+          :`<input id="manualNumber" class="boxed" placeholder="${generatedNumber}">`}</div>
+        ${isPo?`
+        <div class="field"><label>Brand / Mall Name (editable) :</label><input id="brandName" value="${buyer.brandName}" placeholder="Al-Fatah Shopping Mall"></div>
+        <div class="field"><label>Vendor :</label><input id="vendorSummary" readonly></div>
+        <div class="field"><label>PO Confirmation Date :</label><input id="genDate" type="date" value="${today}"></div>
+        <div class="field"><label>PO Delivery Date :</label><input id="deliveryDate" type="date" value="${delivery}"></div>`
+        :`
+        <div class="field"><label>From Location :</label><select id="genFrom">${["DML","CRST","LHR-WH","KHI-WH","ISB-WH"].map(o=>`<option ${o==="CRST"?"selected":""}>${o}</option>`).join("")}</select></div>
+        <div class="field"><label>To Location :</label><select id="genTo">${["DML","CRST","LHR-WH","KHI-WH","ISB-WH"].map(o=>`<option>${o}</option>`).join("")}</select></div>
+        <div class="field"><label>Ship Date :</label><input id="genDate" type="date" value="${today}"></div>`}
+      </div>
+      ${isPo?`<div style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem">
+        <button class="btn" id="openPopup">Vendor / Purchaser Detail</button>
+        <span style="align-self:center;color:var(--muted)">Stock data bilkul locked hai. Header par dot (▾) se search karo, phir Duplicate Data se PO banane ke liye copy kholo.</span>
+        <button class="btn primary" id="duplicateBtn" style="margin-left:auto">Duplicate Data</button></div>`
+      :`<div style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem;align-items:center">
+        <span style="align-self:center;color:var(--muted)">Stock data bilkul locked hai. Header par dot (▾) se search karo, phir Duplicate Data se TO banane ke liye copy kholo.</span>
+        <button class="btn primary" id="duplicateBtn" style="margin-left:auto">Duplicate Data</button></div>`}
+    </div>
+
+    <div class="table-wrap no-print"><table class="excel" id="excelGrid" style="min-width:102rem">
+      <thead>
+      <tr><th style="width:3.5rem">Line</th>
+      ${[["vendor","Vendor","17rem"],["barcode","Barcode","15rem"],["afp","AFP","10rem"],["category","Category","9rem"],["subCategory","Sub Category","12rem"],["description","Item Name / Description","24rem"]]
+        .map(([mode,label,width])=>`<th style="width:${width}"><button type="button" class="th-dot" data-header-search="${mode}" title="Search ${label}">${label} <span class="dot">▾</span></button><span id="filter-${mode}" style="display:block;font-weight:600;color:#2563eb"></span></th>`).join("")}
+      <th style="width:5.5rem">KG / Pcs</th>
+      <th style="width:7.5rem">${isPo?"Quantity":"Qty Shipped"}</th><th style="width:7.5rem">Cost Price</th>
+      <th style="width:7.5rem">Sell Price</th><th style="width:7rem">60 Days Sale</th><th style="width:7rem">30 Day Sale</th>
+      <th style="width:7rem">15 Day Sale</th>
+      <th style="width:8rem"><select class="day-select" id="daySelect" aria-label="Select day sale, 10 to 1">
+        ${[10,9,8,7,6,5,4,3,2,1].map(d=>`<option value="${d}">${d} Day Sale ▾</option>`).join("")}
+      </select></th>
+      <th style="width:6rem">NDI</th></tr>
+      </thead>
+      <tbody id="genLines"></tbody>
+      <tfoot><tr><td colspan="8">Total</td><td style="text-align:right" id="totalQty">0.00</td><td style="text-align:right" id="totalCost">0.00</td><td colspan="7"></td></tr></tfoot>
+    </table>
+    </div>
+
+    <div id="duplicatePanel"></div>
+    <div class="overlay" id="searchPopup" role="dialog" aria-modal="true" aria-label="Inventory search">
+      <div class="dialog" style="width:min(34rem,100%)">
+        <div class="titlebar"><span class="app-ico">D</span><span id="searchTitle">Search Barcode</span>
+          <span class="win-btns"><span class="win-close" id="closeSearchX" role="button" aria-label="Close search">✕</span></span></div>
+        <div class="body">
+          <input id="searchQuery" class="boxed" placeholder="Barcode ya item name likho…" aria-label="Search inventory" style="width:100%;padding:.7rem .9rem">
+          <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="actions"><button class="btn" id="closeSearch">Close</button></div>
+      </div>
+    </div>
+
+    <div class="no-print" style="display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0;align-items:center">
+      <button class="btn" id="addLine">Add Row</button>
+      <button class="btn primary" id="genBtn">Generate ${kind}</button>
+      <button class="btn" id="printPreviewBtn">Print Preview</button><button class="btn" id="printBtn">Print / Download PDF</button>
+      <span style="margin-left:auto">Subtotal (PKR) <b id="genSubtotal">0.00</b></span>
+    </div>
+
+    <h3 class="no-print" style="margin:1.4rem 0 .7rem">${kind} Preview — same print format as PO</h3><div id="poPreview"></div>
+
+    <div class="overlay" id="printPreview" role="dialog" aria-modal="true" aria-label="Print preview">
+      <div class="dialog print-preview">
+        <div class="titlebar"><span class="app-ico">D</span><span>Print Preview</span>
+          <span class="win-btns"><span class="win-close" id="closePrintX" role="button" aria-label="Close print preview">✕</span></span></div>
+        <div class="body" id="printPreviewBody"></div>
+        <div class="actions">
+          <button class="btn primary" onclick="window.print()">Print / Download PDF</button>
+          <button class="btn" id="closePrint">Close</button>
+        </div>
+      </div>
+    </div>
+    ${isPo?`
+    <div class="overlay" id="vendorPopup" role="dialog" aria-modal="true" aria-label="Vendor and purchaser detail">
+      <div class="dialog popup">
+        <div class="titlebar"><span class="app-ico">D</span><span>Generate PO — Vendor / Purchaser Detail</span><span class="win-btns"><span class="win-close" id="closePopupX" role="button" aria-label="Close popup">✕</span></span></div>
+        <div class="body">
+          <div id="popupMsg"></div>
+          <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem;padding:.7rem .9rem;background:#e8f0fe;border:1px solid #b6c6e3">
+            <label class="auto-gen"><input type="checkbox" id="popupAutoGen" ${autoGenerate?"checked":""}> PO Number Auto Generate</label>
+            <span>PO Number: <b style="font-size:1.1rem" id="popupPoNumber">${generatedNumber}</b></span>
+            <span style="color:var(--muted)">Format PO-000000-9 · ek dafa generate ho gaya to dobara wahi number nahi aayega.</span>
+          </div>
+          <div class="popup-grid">
+            <div><h3 style="margin-top:0">Vendor Detail ::</h3>
+              <div class="form-grid" style="grid-template-columns:1fr">
+                <div class="field"><label>Search Vendor (A to Z) ▾ :</label>
+                  <div class="cell-dot">
+                    <input id="vSearch" class="boxed" placeholder="Vendor name search…" aria-label="Search vendor A to Z">
+                    <button type="button" class="dot-btn" id="vDot" title="Vendor list scroll" aria-label="Open vendor list">▾</button>
+                  </div>
+                  <div class="vendor-list" id="vendorList" role="listbox" aria-label="Vendors A to Z" style="display:none"></div></div>
+                <div class="field"><label>Vendor Code / Number (saved vendors auto-fill) :</label>
+                  <input id="vCode" class="boxed" list="vendorCodes" value="${vendor.code}" placeholder="AFV-000220" autocomplete="off">
+                  <datalist id="vendorCodes">${vendors.map(v=>`<option value="${v.code}">${v.name}</option>`).join("")}</datalist></div>
+                <div class="field"><label>Vendor Name (select saved vendor) :</label>
+                  <div style="display:flex;gap:.45rem">
+                    <select id="vSelect" style="flex:1" aria-label="Select vendor">
+                      ${[...vendors].sort((a,b)=>a.name.localeCompare(b.name)).map(v=>`<option value="${v.code}" ${v.code===vendor.code?"selected":""}>${v.name}</option>`).join("")}
+                    </select>
+                    <button type="button" class="btn" style="min-width:0" id="addVendor" title="Add new vendor">＋ Add</button>
+                  </div>
+                  <input id="vName" value="${vendor.name}" placeholder="Vendor name" aria-label="Vendor name"></div>
+                <div class="field"><label>Address :</label><input id="vAddress" value="${vendor.address.replace(/\n/g,", ")}"></div>
+                <div class="field"><label>NTN No :</label><input id="vNtn" value="${vendor.ntn}"></div>
+                <div class="field"><label>STRN No :</label><input id="vStrn" value="${vendor.strn}"></div>
+                <div class="field"><label>Entity :</label><input id="vEntity" value="${vendor.entity}"></div>
+              </div>
+              <p style="color:var(--muted)">Vendor ek dafa save ho jaye to next time sirf code likhne se name, address, NTN, STRN sab auto-fill ho jayega.</p>
+            </div>
+            <div><h3 style="margin-top:0">Purchaser / Shipment Detail ::</h3>
+              <div class="form-grid" style="grid-template-columns:1fr">
+                <div class="field"><label>Brand / Mall Name (editable for any brand) :</label>
+                  <input id="bBrand" class="boxed" value="${buyer.brandName}" placeholder="Al-Fatah Shopping Mall"></div>
+                <div class="field"><label>Ship To / Branch (select saved branch) :</label>
+                  <div style="display:flex;gap:.45rem">
+                    <select id="bSelect" style="flex:1" aria-label="Select branch">
+                      ${branches.map(b=>`<option value="${b.code}" ${b.code===buyer.shipTo?"selected":""}>${b.code} · ${b.name}</option>`).join("")}
+                    </select>
+                    <button type="button" class="btn" style="min-width:0" id="addBranch" title="Add new branch">＋ Add</button>
+                  </div>
+                  <input id="bShipTo" value="${buyer.shipTo}" placeholder="Branch code, e.g. DML" aria-label="Branch code"></div>
+                <div class="field"><label>Address :</label><input id="bAddress" value="${buyer.address.replace(/\n/g,", ")}"></div>
+                <div class="field"><label>Other warehouse :</label><input id="bOther" value="${buyer.otherWarehouse}"></div>
+                <div class="field"><label>RFQ ID :</label><input id="bRfq" value="${buyer.rfqId}"></div>
+                <div class="field"><label>Qoute ID :</label><input id="bQuote" value="${buyer.quoteId}"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="savePopup">Save & Continue</button>
+          <button class="btn" id="closePopup">Close</button>
+        </div>
+      </div>
+    </div>
+    `:""}
+  </section>`;
+
+  const tbody=document.getElementById("genLines");
+  function drawPreview(){
+    if(!isPo){
+      const valid=effectiveLines().filter(l=>l.barcode.trim()||l.description.trim());
+      const totalQty=valid.reduce((s,l)=>s+(l.qtyOrdered||0),0);
+      const totalCost=valid.reduce((s,l)=>s+(l.price||0),0);
+      const subtotal=valid.reduce((s,l)=>s+l.price*l.qtyOrdered,0);
+      const from=document.getElementById("genFrom").value;
+      const to=document.getElementById("genTo").value;
+      document.getElementById("poPreview").innerHTML=`
+      <div class="po-doc" id="to-document">
+        <div class="po-page-no">1 of 1</div>
+        <h1 class="po-brand">Vx70 Control</h1>
+        <div class="po-number">${generatedNumber}</div>
+        <div class="po-dates"><span>Transfer Date : ${fmtDate(document.getElementById("genDate").value)}</span>
+        <span>From : ${from} · To : ${to}</span></div>
+        <table class="po-lines"><thead><tr>
+          <th style="width:4.5rem">Line<br>number</th><th style="width:17rem">Barcode</th><th>Description</th>
+          <th style="width:9rem;text-align:right">Quantity (Pcs)</th><th style="width:9rem;text-align:right">Cost Price</th></tr></thead>
+          <tbody>
+            ${valid.map((l,i)=>`<tr><td>${i+1}</td><td>${l.barcode}</td><td>${l.description}</td>
+              <td style="text-align:right">${fmt2(l.qtyOrdered)}</td><td style="text-align:right">${fmt2(l.price)}</td></tr>`).join("")}
+            <tr><td></td><td></td><td><b>Total</b></td>
+              <td style="text-align:right"><b>${fmt2(totalQty)}</b></td>
+              <td style="text-align:right"><b>${fmt2(totalCost)}</b></td></tr>
+          </tbody></table>
+        <table class="po-summary"><thead><tr><th>Currency</th><th>Sales<br>subtotal<br>amount</th><th>Total</th></tr></thead>
+        <tbody><tr><td>PKR</td><td>${fmt2(subtotal)}</td><td>${fmt2(subtotal)}</td></tr></tbody></table>
+      </div>`;
+      return;
+    }
+    const valid=effectiveLines().filter(l=>l.barcode.trim()||l.description.trim());
+    const totalQty=valid.reduce((s,l)=>s+(l.qtyOrdered||0),0);
+    const totalCost=valid.reduce((s,l)=>s+(l.price||0),0);
+    const subtotal=valid.reduce((s,l)=>s+l.price*l.qtyOrdered,0);
+    document.getElementById("poPreview").innerHTML=`
+    <div class="po-doc" id="po-document">
+      <div class="po-page-no">1 of 2</div>
+      <h1 class="po-brand">${buyer.brandName||"Brand Name"}</h1>
+      <div class="po-number">${generatedNumber}</div>
+      <div class="po-dates"><span>PO Confirmation Date : ${fmtDate(document.getElementById("genDate").value)}</span>
+      <span>PO Delivery Date : ${fmtDate(document.getElementById("deliveryDate").value)}</span></div>
+      <div class="po-boxes">
+        <div class="po-box"><div class="po-box-title">Vendor Detail ::</div>
+          <table><tbody>
+            <tr><th>Vendor Name</th><td>${vendor.name}</td></tr>
+            <tr><th>Address</th><td style="white-space:pre-line">${vendor.address}</td></tr>
+            <tr><th>NTN No</th><td>${vendor.ntn}</td></tr>
+            <tr><th>STRN No</th><td>${vendor.strn}</td></tr>
+            <tr><th>Entity</th><td>${vendor.entity}</td></tr>
+          </tbody></table></div>
+        <div class="po-box"><div class="po-box-title">Shipment Detail ::</div>
+          <table><tbody>
+            <tr><th>Ship To</th><td>${buyer.shipTo}</td></tr>
+            <tr><th>Address</th><td style="white-space:pre-line">${buyer.address}</td></tr>
+            <tr><th>Other warehouse</th><td>${buyer.otherWarehouse}</td></tr>
+            <tr><th>RFQ ID</th><td>${buyer.rfqId}</td></tr>
+            <tr><th>Qoute ID</th><td>${buyer.quoteId}</td></tr>
+          </tbody></table></div>
+      </div>
+      <table class="po-lines"><thead><tr>
+        <th style="width:4.5rem">Line<br>number</th><th style="width:17rem">Barcode</th><th>Description</th>
+        <th style="width:9rem;text-align:right">Quantity (Pcs)</th><th style="width:9rem;text-align:right">Cost Price</th></tr></thead>
+        <tbody>
+          ${valid.map((l,i)=>`<tr><td>${i+1}</td><td>${l.barcode}</td><td>${l.description}</td>
+            <td style="text-align:right">${fmt2(l.qtyOrdered)}</td><td style="text-align:right">${fmt2(l.price)}</td></tr>`).join("")}
+          <tr><td></td><td></td><td><b>Total</b></td>
+            <td style="text-align:right"><b>${fmt2(totalQty)}</b></td>
+            <td style="text-align:right"><b>${fmt2(totalCost)}</b></td></tr>
+        </tbody></table>
+      <div class="po-sign"><div class="po-sign-line"></div><b>Procurement Head</b></div>
+      <p class="po-note"><b>Note</b> :Vendors to ensure delivery on mentioned delivery date to avoid delivery rejection</p>
+      <table class="po-summary"><thead><tr><th>Currency</th><th>Sales<br>subtotal<br>amount</th><th>Total<br>discount</th><th>Charges</th><th>Sales tax</th><th>Round-off</th><th>Total</th></tr></thead>
+      <tbody><tr><td>PKR</td><td>${fmt2(subtotal)}</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>${fmt2(subtotal)}</td></tr></tbody></table>
+      <p class="po-note"><b>Note</b> :Vendors to ensure delivery on mentioned delivery date to avoid delivery rejection</p>
+    </div>`;
+    const summary=document.getElementById("vendorSummary");
+    if(summary)summary.value=vendor.code+" · "+vendor.name;
+  }
+  let selectedDay=10,searchMode="barcode",columnFilters={},duplicated=null;
+  const visibleLines=()=>lines.filter(l=>Object.entries(columnFilters).every(([key,value])=>{
+    if(!value||!value.trim())return true;
+    const cell=key==="vendor"?(l.vendor||""):key==="barcode"?l.barcode:key==="afp"?(l.afp||""):
+      key==="category"?l.category:key==="subCategory"?(l.subCategory||""):l.description;
+    return cell.toLowerCase().includes(value.trim().toLowerCase());
+  }));
+  const effectiveLines=()=>duplicated||visibleLines();
+  function draw(){
+    const vis=visibleLines();
+    tbody.innerHTML=vis.map((l,i)=>`<tr>
+      <td class="row-no">${i+1}</td>
+      <td><input value="${l.vendor||""}" readonly aria-label="Vendor row ${i+1}"></td>
+      <td><input value="${l.barcode}" readonly aria-label="Barcode row ${i+1}"></td>
+      <td><input value="${l.afp||""}" readonly aria-label="AFP row ${i+1}"></td>
+      <td><input value="${l.category}" readonly aria-label="Category row ${i+1}"></td>
+      <td><input value="${l.subCategory||""}" readonly aria-label="Sub category row ${i+1}"></td>
+      <td><input value="${l.description}" readonly aria-label="Description row ${i+1}"></td>
+      <td><input value="${l.uom||"Pcs"}" readonly aria-label="KG or pieces row ${i+1}"></td>
+      <td><input class="num" value="${l.qtyOrdered||""}" readonly aria-label="Quantity row ${i+1}"></td>
+      <td><input class="num" value="${l.price||""}" readonly aria-label="Cost price row ${i+1}"></td>
+      <td><input class="num" value="${l.sellPrice||""}" readonly aria-label="Sell price row ${i+1}"></td>
+      <td class="sale">${l.sales60??""}</td><td class="sale">${l.sales30??""}</td><td class="sale">${l.sales15??""}</td>
+      <td class="sale">${l.salesByDay?l.salesByDay[10-selectedDay]:""}</td>
+      <td class="sale"><b>${l.ndi??""}</b></td></tr>`).join("")
+      ||'<tr><td colspan="16" style="text-align:center;padding:1rem">No stock data matches this search.</td></tr>';
+    ["vendor","barcode","afp","category","subCategory","description"].forEach(mode=>{
+      const el=document.getElementById("filter-"+mode);
+      if(el)el.innerHTML=columnFilters[mode]?`${columnFilters[mode]} <button type="button" class="th-dot" data-clear-filter="${mode}" aria-label="Clear search">✕</button>`:"";
+    });
+    const eff=effectiveLines();
+    document.getElementById("totalQty").textContent=fmt2(eff.reduce((s,l)=>s+(l.qtyOrdered||0),0));
+    document.getElementById("totalCost").textContent=fmt2(eff.reduce((s,l)=>s+(l.price||0),0));
+    document.getElementById("genSubtotal").textContent=fmt2(eff.reduce((s,l)=>s+l.price*l.qtyOrdered,0));
+    drawDuplicate();
+    drawPreview();
+  }
+  function drawDuplicate(){
+    const panel=document.getElementById("duplicatePanel");
+    if(!duplicated){panel.innerHTML="";return;}
+    panel.innerHTML=`<div class="panel no-print" style="margin-top:1rem">
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <h2 style="margin:0">${kind} Data (Duplicate)${isPo?" — "+vendor.name:""}</h2>
+        <span style="color:var(--muted)">Ye duplicate copy hai ${kind} banane ke liye. Sirf Quantity change karo, Enter se neeche wali row par jao. Original stock data locked rahega.</span>
+        <button class="btn" id="closeDuplicate" style="margin-left:auto">Close Duplicate</button>
+      </div>
+      <div class="table-wrap" style="margin-top:.8rem"><table class="excel" style="min-width:72rem">
+        <thead><tr><th style="width:3.5rem">Line</th><th style="width:17rem">Vendor</th><th style="width:15rem">Barcode</th>
+        <th style="width:10rem">AFP</th><th>Item Name / Description</th><th style="width:5.5rem">KG / Pcs</th>
+        <th style="width:8rem">Quantity</th><th style="width:8rem">Cost Price</th><th style="width:3.5rem"></th></tr></thead>
+        <tbody>${duplicated.map((l,i)=>`<tr>
+          <td class="row-no">${i+1}</td>
+          <td><input value="${l.vendor||""}" readonly></td>
+          <td><input value="${l.barcode}" readonly></td>
+          <td><input value="${l.afp||""}" readonly></td>
+          <td><input value="${l.description}" readonly></td>
+          <td><input value="${l.uom||"Pcs"}" readonly></td>
+          <td><input class="num" type="text" inputmode="decimal" data-dup-row="${i}" data-col="qty" value="${l.qtyOrdered||""}" aria-label="PO quantity row ${i+1}"></td>
+          <td><input class="num" value="${l.price||""}" readonly></td>
+          <td style="text-align:center"><button class="btn" style="min-width:0;padding:.2rem .6rem" data-dup-del="${i}" aria-label="Delete duplicate row ${i+1}">✕</button></td>
+        </tr>`).join("")}</tbody></table></div></div>`;
+    document.getElementById("closeDuplicate").addEventListener("click",()=>{duplicated=null;draw();});
+    panel.querySelectorAll("[data-dup-row]").forEach(input=>{
+      input.addEventListener("input",()=>{
+        duplicated[Number(input.dataset.dupRow)].qtyOrdered=Number(input.value)||0;
+        const eff=effectiveLines();
+        document.getElementById("totalQty").textContent=fmt2(eff.reduce((s,l)=>s+(l.qtyOrdered||0),0));
+        document.getElementById("genSubtotal").textContent=fmt2(eff.reduce((s,l)=>s+l.price*l.qtyOrdered,0));
+        drawPreview();
+      });
+      input.addEventListener("keydown",e=>{
+        if(e.key!=="Enter")return;e.preventDefault();
+        const next=panel.querySelector(`[data-dup-row="${Number(input.dataset.dupRow)+1}"]`);
+        if(next){next.focus();next.select();}
+      });
+    });
+    panel.querySelectorAll("[data-dup-del]").forEach(btn=>{
+      btn.addEventListener("click",()=>{duplicated.splice(Number(btn.dataset.dupDel),1);draw();});
+    });
+  }
+  const dupBtn=document.getElementById("duplicateBtn");
+  if(dupBtn)dupBtn.addEventListener("click",()=>{
+    duplicated=visibleLines().map(l=>({...l}));draw();
+    document.getElementById("duplicatePanel").scrollIntoView({behavior:"smooth"});
+  });
+  document.getElementById("daySelect").addEventListener("change",e=>{
+    selectedDay=Number(e.target.value);draw();
+  });
+  const searchPopup=document.getElementById("searchPopup");
+  function drawSearchResults(){
+    const q=document.getElementById("searchQuery").value.trim().toLowerCase();
+    const values=[...new Set(inventory.map(it=>
+      searchMode==="vendor"?it.vendor:searchMode==="barcode"?it.barcode:searchMode==="afp"?it.afp:
+      searchMode==="category"?it.category:searchMode==="subCategory"?it.subCategory:it.description))]
+      .filter(v=>!q||v.toLowerCase().includes(q)).slice(0,8);
+    document.getElementById("searchResults").innerHTML=values.map(v=>
+      `<button type="button" data-pick="${v}"><b>${v}</b></button>`
+    ).join("")||'<button type="button" disabled>No item found</button>';
+  }
+  document.getElementById("excelGrid").addEventListener("click",e=>{
+    const clear=e.target.closest("[data-clear-filter]");
+    if(clear){columnFilters[clear.dataset.clearFilter]="";draw();return;}
+    const btn=e.target.closest("[data-header-search]");if(!btn)return;
+    searchMode=btn.dataset.headerSearch;
+    const label=searchMode==="subCategory"?"Sub Category":searchMode[0].toUpperCase()+searchMode.slice(1);
+    document.getElementById("searchTitle").textContent="Search "+label;
+    document.getElementById("searchQuery").placeholder="Search likho, results ahista ahista aayenge…";
+    document.getElementById("searchQuery").value=columnFilters[searchMode]||"";
+    drawSearchResults();
+    searchPopup.classList.add("show");
+    document.getElementById("searchQuery").focus();
+  });
+  document.getElementById("searchQuery").addEventListener("input",drawSearchResults);
+  document.getElementById("searchResults").addEventListener("click",e=>{
+    const btn=e.target.closest("[data-pick]");if(!btn)return;
+    columnFilters[searchMode]=btn.dataset.pick;
+    searchPopup.classList.remove("show");draw();
+  });
+  const closeSearch=()=>searchPopup.classList.remove("show");
+  document.getElementById("closeSearch").addEventListener("click",closeSearch);
+  document.getElementById("closeSearchX").addEventListener("click",closeSearch);
+  searchPopup.addEventListener("click",e=>{if(e.target===searchPopup)closeSearch();});
+  tbody.addEventListener("input",e=>{
+    const input=e.target.closest("[data-col]");if(!input)return;
+    const line=lines[Number(input.dataset.row)],col=input.dataset.col;
+    if(col==="qty")line.qtyOrdered=Number(input.value)||0;
+    document.getElementById("totalQty").textContent=fmt2(lines.reduce((s,l)=>s+(l.qtyOrdered||0),0));
+    document.getElementById("totalCost").textContent=fmt2(lines.reduce((s,l)=>s+(l.price||0),0));
+    document.getElementById("genSubtotal").textContent=fmt2(lines.reduce((s,l)=>s+l.price*l.qtyOrdered,0));
+    drawPreview();
+  });
+  tbody.addEventListener("keydown",e=>{
+    if(e.key!=="Enter")return;
+    e.preventDefault();
+    const input=e.target.closest("[data-col]");if(!input)return;
+    const row=Number(input.dataset.row),col=input.dataset.col,next=row+1;
+    if(next>=lines.length){
+      lines.push({item:"",barcode:"",description:"",department:"",category:"",subCategory:"",afp:"",uom:"Pcs",qtyOrdered:0,price:0,sellPrice:0,qtyReceived:0});
+      draw();
+    }
+    const target=tbody.querySelector(`input[data-row="${next}"][data-col="${col}"]`);
+    if(target){target.focus();target.select();}
+  });
+  tbody.addEventListener("click",e=>{
+    const del=e.target.closest("[data-del]");if(!del)return;
+    lines.splice(Number(del.dataset.del),1);draw();
+  });
+  document.getElementById("addLine").addEventListener("click",()=>{
+    lines.push({item:"",barcode:"",description:"",department:"",category:"",subCategory:"",afp:"",uom:"Pcs",qtyOrdered:0,price:0,sellPrice:0,qtyReceived:0});draw();
+  });
+  document.getElementById("genBtn").addEventListener("click",()=>{
+    const valid=effectiveLines().filter(l=>l.barcode.trim()&&l.description.trim()&&l.qtyOrdered>0);
+    const msg=document.getElementById("genMsg");
+    if(!valid.length){msg.innerHTML=`<div class="notice error">Add at least one item with barcode, description, and quantity.</div>`;return;}
+    if(new Set(valid.map(l=>l.barcode.trim())).size!==valid.length){msg.innerHTML=`<div class="notice error">Each barcode must be unique in this order.</div>`;return;}
+    const manual=document.getElementById("manualNumber");
+    const id=(!autoGenerate&&manual&&manual.value.trim())?manual.value.trim():generatedNumber;
+    orders.unshift({id,kind,
+      from:isPo?vendor.name:document.getElementById("genFrom").value,
+      to:isPo?buyer.shipTo:document.getElementById("genTo").value,
+      date:document.getElementById("genDate").value,
+      status:isPo?"Open":"Shipped",
+      lines:valid.map((l,i)=>({...l,item:l.item||"ITM-"+(1001+i),barcode:l.barcode.trim(),qtyReceived:0}))});
+    save();
+    msg.innerHTML=`<div class="notice">${kind} <b>${id}</b> generated and saved. Open ${kind} Receiving and enter this number — the order will load automatically for scanning.</div>`;
+    drawPreview();
+  });
+
+  if(isPo){
+    const popup=document.getElementById("vendorPopup");
+    const openPopup=()=>popup.classList.add("show");
+    const closePopup=()=>popup.classList.remove("show");
+    document.getElementById("openPopup").addEventListener("click",openPopup);
+    document.getElementById("closePopup").addEventListener("click",closePopup);
+    document.getElementById("closePopupX").addEventListener("click",closePopup);
+    popup.addEventListener("click",e=>{if(e.target===popup)closePopup();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")closePopup();});
+    const fillVendor=v=>{
+      vendor={...v};
+      document.getElementById("vCode").value=vendor.code;
+      document.getElementById("vName").value=vendor.name;
+      document.getElementById("vAddress").value=vendor.address.replace(/\n/g,", ");
+      document.getElementById("vNtn").value=vendor.ntn;
+      document.getElementById("vStrn").value=vendor.strn;
+      document.getElementById("vEntity").value=vendor.entity;
+      const sel=document.getElementById("vSelect");if(sel)sel.value=vendor.code;
+    };
+    document.getElementById("vSelect").addEventListener("change",e=>{
+      const found=vendors.find(v=>v.code===e.target.value);
+      if(found)fillVendor(found);
+    });
+    document.getElementById("addVendor").addEventListener("click",()=>{
+      fillVendor({code:"",name:"",address:"",ntn:"",strn:"",entity:""});
+      document.getElementById("vCode").focus();
+    });
+    const fillBranch=b=>{
+      buyer.shipTo=b.code;buyer.address=b.address;buyer.otherWarehouse=b.otherWarehouse||"";
+      document.getElementById("bShipTo").value=buyer.shipTo;
+      document.getElementById("bAddress").value=buyer.address.replace(/\n/g,", ");
+      document.getElementById("bOther").value=buyer.otherWarehouse;
+      const sel=document.getElementById("bSelect");if(sel)sel.value=buyer.shipTo;
+    };
+    document.getElementById("bSelect").addEventListener("change",e=>{
+      const found=branches.find(b=>b.code===e.target.value);
+      if(found)fillBranch(found);
+    });
+    document.getElementById("bShipTo").addEventListener("input",e=>{
+      const found=branches.find(b=>b.code.toLowerCase()===e.target.value.trim().toLowerCase());
+      if(found)fillBranch(found);
+    });
+    document.getElementById("addBranch").addEventListener("click",()=>{
+      fillBranch({code:"",name:"",address:"",otherWarehouse:""});
+      document.getElementById("bShipTo").focus();
+    });
+    const printPreview=document.getElementById("printPreview");
+    document.getElementById("printPreviewBtn").addEventListener("click",()=>{
+      drawPreview();
+      document.getElementById("printPreviewBody").innerHTML=document.getElementById("poPreview").innerHTML;
+      printPreview.classList.add("show");
+    });
+    const closePrint=()=>printPreview.classList.remove("show");
+    document.getElementById("closePrint").addEventListener("click",closePrint);
+    document.getElementById("closePrintX").addEventListener("click",closePrint);
+    printPreview.addEventListener("click",e=>{if(e.target===printPreview)closePrint();});
+    document.getElementById("printBtn").addEventListener("click",()=>window.print());
+    document.getElementById("brandName").addEventListener("input",e=>{
+      buyer.brandName=e.target.value;drawPreview();
+    });
+    ["genDate","deliveryDate"].forEach(id=>document.getElementById(id).addEventListener("input",drawPreview));
+    document.getElementById("vCode").addEventListener("input",e=>{
+      const code=e.target.value.trim().toLowerCase();
+      const found=vendors.find(v=>v.code.toLowerCase()===code||v.name.toLowerCase().startsWith(code));
+      if(found&&code){
+        vendor={...found};
+        document.getElementById("vName").value=vendor.name;
+        document.getElementById("vAddress").value=vendor.address.replace(/\n/g,", ");
+        document.getElementById("vNtn").value=vendor.ntn;
+        document.getElementById("vStrn").value=vendor.strn;
+        document.getElementById("vEntity").value=vendor.entity;
+      }else{
+        vendor.code=e.target.value;
+      }
+    });
+    document.getElementById("savePopup").addEventListener("click",()=>{
+      vendor={
+        code:document.getElementById("vCode").value.trim(),
+        name:document.getElementById("vName").value.trim(),
+        address:document.getElementById("vAddress").value.trim(),
+        ntn:document.getElementById("vNtn").value.trim(),
+        strn:document.getElementById("vStrn").value.trim(),
+        entity:document.getElementById("vEntity").value.trim()
+      };
+      buyer={
+        brandName:document.getElementById("bBrand").value.trim(),
+        shipTo:document.getElementById("bShipTo").value.trim(),
+        address:document.getElementById("bAddress").value.trim(),
+        otherWarehouse:document.getElementById("bOther").value.trim(),
+        rfqId:document.getElementById("bRfq").value.trim(),
+        quoteId:document.getElementById("bQuote").value.trim()
+      };
+      if(!vendor.code||!vendor.name){
+        document.getElementById("popupMsg").innerHTML=`<div class="notice error">Vendor code and vendor name are required.</div>`;
+        return;
+      }
+      const existing=vendors.findIndex(v=>v.code.toLowerCase()===vendor.code.toLowerCase());
+      if(existing===-1)vendors.push({...vendor});else vendors[existing]={...vendor};
+      saveVendors();
+      purchaser={...buyer};savePurchaser();
+      const branchRecord={code:buyer.shipTo,name:buyer.shipTo,address:buyer.address,otherWarehouse:buyer.otherWarehouse};
+      const existingBranch=branches.findIndex(b=>b.code.toLowerCase()===branchRecord.code.toLowerCase());
+      if(branchRecord.code){
+        if(existingBranch===-1)branches.push(branchRecord);else branches[existingBranch]=branchRecord;
+        saveBranches();
+      }
+      document.getElementById("brandName").value=buyer.brandName;
+      closePopup();drawPreview();
+    });
+    const drawVendorList=()=>{
+      const q=document.getElementById("vSearch").value.trim().toLowerCase();
+      const list=[...vendors].sort((a,b)=>a.name.localeCompare(b.name))
+        .filter(v=>!q||v.name.toLowerCase().includes(q)||v.code.toLowerCase().includes(q));
+      document.getElementById("vendorList").innerHTML=list.map(v=>
+        `<button type="button" data-vendor="${v.code}"><b>${v.name}</b> · ${v.code}</button>`
+      ).join("")||'<button type="button" disabled>No vendor found — ＋ Add se naya vendor save karo</button>';
+    };
+    const vendorListEl=document.getElementById("vendorList");
+    document.getElementById("vSearch").addEventListener("input",()=>{
+      vendorListEl.style.display="block";drawVendorList();
+    });
+    document.getElementById("vDot").addEventListener("click",()=>{
+      const open=vendorListEl.style.display!=="none";
+      vendorListEl.style.display=open?"none":"block";
+      if(!open)drawVendorList();
+    });
+    vendorListEl.addEventListener("click",e=>{
+      const btn=e.target.closest("[data-vendor]");if(!btn)return;
+      const found=vendors.find(v=>v.code===btn.dataset.vendor);
+      if(found){fillVendor(found);vendorListEl.style.display="none";}
+    });
+    document.getElementById("popupAutoGen").addEventListener("change",e=>{
+      autoGenerate=e.target.checked;
+      document.getElementById("autoGenToggle").checked=autoGenerate;
+    });
+    draw();
+    openPopup(); // small popup opens first, like the real flow
+  }else{
+    const printPreview=document.getElementById("printPreview");
+    document.getElementById("printPreviewBtn").addEventListener("click",()=>{
+      drawPreview();
+      document.getElementById("printPreviewBody").innerHTML=document.getElementById("poPreview").innerHTML;
+      printPreview.classList.add("show");
+    });
+    const closePrint=()=>printPreview.classList.remove("show");
+    document.getElementById("closePrint").addEventListener("click",closePrint);
+    document.getElementById("closePrintX").addEventListener("click",closePrint);
+    printPreview.addEventListener("click",e=>{if(e.target===printPreview)closePrint();});
+    document.getElementById("printBtn").addEventListener("click",()=>window.print());
+    ["genFrom","genTo","genDate"].forEach(id=>document.getElementById(id).addEventListener("input",drawPreview));
+    draw();
+  }
+}
+
+
+function renderReceiving(kind){
+  const kindOrders=orders.filter(o=>o.kind===kind);
+  work.innerHTML=`<section class="view active"><div class="receive-layout">
+    <div>
+      <div class="panel"><h2>${kind==="PO"?"PO Receiving":"Transfer Stock Count"}</h2>
+        <div class="form-grid">
+          <div class="field"><label>${kind} Number :</label>
+            <input id="orderId" class="boxed" list="orderList" value="${kindOrders[0]?.id||""}" placeholder="${kind}-000472801" autocomplete="off">
+            <datalist id="orderList">${kindOrders.map(o=>`<option value="${o.id}">${o.from} → ${o.to}</option>`).join("")}</datalist></div>
+          <div class="field"><label>${kind==="PO"?"Supplier :":"From Location :"}</label><input id="ordFrom" readonly></div>
+          <div class="field"><label>${kind==="PO"?"Warehouse :":"To Location / Warehouse :"}</label><input id="ordTo" readonly></div>
+          <div class="field"><label>Status :</label><input id="ordStatus" readonly></div>
+        </div>
+        <div class="scan-row">
+          <div class="field"><label>Scan Barcode :</label>
+            <input id="scan" class="boxed" placeholder="Scan or type barcode, then press Enter" autocomplete="off"></div>
+          <button class="btn primary" id="scanBtn">Scan</button>
+          <button class="btn" id="saveBtn">Save Receiving</button>
+        </div>
+        <div id="recMsg" style="margin-top:1rem"></div>
+        <div style="margin-top:1rem"><div style="margin-bottom:.35rem">Receiving progress · <b id="progLabel">0%</b></div>
+        <div class="progress"><i id="progBar" style="width:0%"></i></div></div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Square</th><th>Item</th><th>Barcode</th><th>Description</th><th>Department</th><th>Category</th><th>Price</th><th>${kind==="PO"?"Qty Ordered":"Qty Shipped"}</th><th>Qty Received</th><th>Status</th></tr></thead>
+      <tbody id="recLines"></tbody></table></div>
+    </div>
+    <aside>
+      <div class="square-box" id="squareBox" role="status" aria-live="polite"><div>
+        <div class="big" id="boxTitle">Not received yet</div><div class="small" id="boxMsg">Scan a product barcode</div>
+      </div></div>
+      <div class="legend">
+        <div><span class="line-square" style="background:${COLORS.over}"></span> Blue — quantity MORE than ${kind}</div>
+        <div><span class="line-square" style="background:${COLORS.under}"></span> Yellow — quantity LESS than ${kind}</div>
+        <div><span class="line-square" style="background:${COLORS.exact}"></span> Green — quantity EXACT</div>
+        <div><span class="line-square" style="background:${COLORS["not-in-order"]}"></span> Red — product NOT in ${kind}</div>
+        <div><span class="line-square" style="background:${COLORS.pending}"></span> Grey — not received yet</div>
+      </div>
+      <div class="legend" id="tryScan"><b>Try scanning these barcodes</b></div>
+    </aside>
+  </div></section>`;
+
+  const orderIdInput=document.getElementById("orderId"),scanInput=document.getElementById("scan");
+  const getOrder=()=>orders.find(o=>o.kind===kind&&o.id.toLowerCase()===orderIdInput.value.trim().toLowerCase());
+  function showBox(status,message){
+    const box=document.getElementById("squareBox");
+    box.style.background=COLORS[status];
+    document.getElementById("boxTitle").textContent=LABELS[status];
+    document.getElementById("boxMsg").textContent=message;
+    box.classList.remove("pop");void box.offsetWidth;box.classList.add("pop");
+  }
+  function draw(flashBarcode){
+    const order=getOrder();
+    document.getElementById("ordFrom").value=order?.from||"";
+    document.getElementById("ordTo").value=order?.to||"";
+    document.getElementById("ordStatus").value=order?.status||"Not found";
+    document.getElementById("recMsg").innerHTML=order?"":`<div class="notice error">Order not found. Select a ${kind} number or generate a new ${kind} first.</div>`;
+    const tbody=document.getElementById("recLines");
+    tbody.innerHTML=order?order.lines.map(l=>{
+      const st=lineStatus(l.qtyOrdered,l.qtyReceived);
+      return `<tr class="${flashBarcode===l.barcode?"flash":""}">
+        <td><span class="line-square" style="background:${COLORS[st]}" title="${LABELS[st]}"></span></td>
+        <td>${l.item}</td><td>${l.barcode}</td><td>${l.description}</td><td>${l.department}</td><td>${l.category}</td>
+        <td>${l.price.toLocaleString()}</td><td>${l.qtyOrdered}</td>
+        <td><input class="qty" type="number" min="0" value="${l.qtyReceived}" data-qty="${l.barcode}" aria-label="Quantity received for ${l.description}"></td>
+        <td>${LABELS[st]}</td></tr>`;
+    }).join(""):`<tr><td colspan="10" style="text-align:center;padding:2.4rem;color:var(--muted)">Enter a ${kind} number above. The order will open automatically.</td></tr>`;
+    const ordered=order?order.lines.reduce((s,l)=>s+l.qtyOrdered,0):0;
+    const received=order?order.lines.reduce((s,l)=>s+Math.min(l.qtyReceived,l.qtyOrdered),0):0;
+    const progress=ordered?Math.round(received/ordered*100):0;
+    document.getElementById("progLabel").textContent=progress+"%";
+    document.getElementById("progBar").style.width=progress+"%";
+    document.getElementById("tryScan").innerHTML="<b>Try scanning these barcodes</b>"+(order?
+      order.lines.map(l=>`<button class="btn" style="min-width:0;text-align:left" data-try="${l.barcode}">${l.barcode} · ${l.description}</button>`).join("")+
+      `<button class="btn" style="min-width:0;text-align:left" data-try="999999999999">999999999999 · unknown product (red)</button>`:"");
+  }
+  function handleScan(){
+    const order=getOrder(),code=scanInput.value.trim();
+    if(!order){showBox("not-in-order","Order not found. Check the order number.");return;}
+    if(!code)return;
+    const line=order.lines.find(l=>l.barcode===code);
+    if(!line){
+      showBox("not-in-order",`Barcode ${code} is NOT in ${order.id}`);
+    }else{
+      line.qtyReceived++;
+      order.status="Partially Received";save();
+      draw(line.barcode);
+      showBox(lineStatus(line.qtyOrdered,line.qtyReceived),`${line.description}: received ${line.qtyReceived} / ${line.qtyOrdered}`);
+    }
+    scanInput.value="";scanInput.focus();
+  }
+  orderIdInput.addEventListener("input",()=>{
+    draw();
+    const order=getOrder();
+    showBox("pending",order?`Order ${order.id} loaded. Scan a product barcode`:"Enter a valid order number");
+  });
+  scanInput.addEventListener("keydown",e=>{if(e.key==="Enter")handleScan();});
+  document.getElementById("scanBtn").addEventListener("click",handleScan);
+  document.getElementById("saveBtn").addEventListener("click",()=>{
+    const order=getOrder();if(!order)return;
+    const allExact=order.lines.every(l=>l.qtyReceived===l.qtyOrdered);
+    const any=order.lines.some(l=>l.qtyReceived>0);
+    order.status=allExact?"Received":any?"Partially Received":order.status;
+    save();draw();
+    showBox(allExact?"exact":"under",allExact?`${order.id} fully received and saved.`:`${order.id} saved as partially received.`);
+  });
+  document.getElementById("recLines").addEventListener("input",e=>{
+    const input=e.target.closest("[data-qty]");if(!input)return;
+    const order=getOrder();if(!order)return;
+    const line=order.lines.find(l=>l.barcode===input.dataset.qty);
+    line.qtyReceived=Math.max(0,Number(input.value)||0);
+    order.status="Partially Received";save();
+    const st=lineStatus(line.qtyOrdered,line.qtyReceived);
+    const row=input.closest("tr");
+    row.querySelector(".line-square").style.background=COLORS[st];
+    row.lastElementChild.textContent=LABELS[st];
+    showBox(st,`${line.description}: received ${line.qtyReceived} / ${line.qtyOrdered}`);
+    const ordered=order.lines.reduce((s,l)=>s+l.qtyOrdered,0);
+    const received=order.lines.reduce((s,l)=>s+Math.min(l.qtyReceived,l.qtyOrdered),0);
+    const progress=ordered?Math.round(received/ordered*100):0;
+    document.getElementById("progLabel").textContent=progress+"%";
+    document.getElementById("progBar").style.width=progress+"%";
+    document.getElementById("ordStatus").value=order.status;
+  });
+  document.getElementById("tryScan").addEventListener("click",e=>{
+    const b=e.target.closest("[data-try]");if(!b)return;
+    scanInput.value=b.dataset.try;scanInput.focus();
+  });
+  draw();
+  const order=getOrder();
+  if(order)showBox("pending",`Order ${order.id} loaded. Scan a product barcode`);
+}
+
+function renderTransferList(){
+  work.innerHTML=`<section class="view active">
+    <div class="panel"><div style="display:flex;gap:1.2rem;flex-wrap:wrap;align-items:end">
+      <div class="field" style="flex:1 1 16rem"><label>Search Transfer ID</label><input id="tlSearch" placeholder="TO-000472813"></div>
+      <div><div style="text-align:center;margin-bottom:.35rem">Transfer Status</div>
+        <div class="checks">
+          <label><input type="checkbox" id="tlShipped" checked> Shipped Transfer</label>
+          <label><input type="checkbox" id="tlPosted"> Posted Transfer</label>
+        </div></div>
+      <button class="btn" id="tlGet">Get List</button>
+    </div></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 9rem;gap:1rem;align-items:start">
+      <div class="table-wrap"><table><thead><tr><th>TransferId</th><th>InventLocationIdFrom</th><th>InventLocationIdTo</th><th>TransferStatus</th><th>ShipDate</th><th>Received</th></tr></thead>
+      <tbody id="tlBody"></tbody></table></div>
+      <div style="display:grid;gap:.55rem">
+        <button class="btn" onclick="show('gen-to')">Add</button>
+        <button class="btn" disabled>Delete</button>
+        <button class="btn primary" onclick="show('to-rec')">Receive</button>
+        <button class="btn" disabled>Calculate</button>
+        <button class="btn" style="margin-top:3rem" onclick="show('home')">Close</button>
+      </div>
+    </div></section>`;
+  function draw(){
+    const q=document.getElementById("tlSearch").value.trim().toLowerCase();
+    const shipped=document.getElementById("tlShipped").checked,posted=document.getElementById("tlPosted").checked;
+    const rows=orders.filter(o=>{
+      if(o.kind!=="TO")return false;
+      if(q&&!o.id.toLowerCase().includes(q))return false;
+      const isPosted=o.status==="Received"||o.status==="Posted";
+      if(shipped&&!isPosted)return true;
+      if(posted&&isPosted)return true;
+      return !shipped&&!posted;
+    });
+    document.getElementById("tlBody").innerHTML=rows.length?rows.map(o=>{
+      const ordered=o.lines.reduce((s,l)=>s+l.qtyOrdered,0);
+      const received=o.lines.reduce((s,l)=>s+Math.min(l.qtyReceived,l.qtyOrdered),0);
+      const pct=ordered?Math.round(received/ordered*100):0;
+      return `<tr><td>${o.id}</td><td>${o.from}</td><td>${o.to}</td><td>${o.status}</td><td>${o.date}</td><td>${pct}%</td></tr>`;
+    }).join(""):`<tr><td colspan="6" style="text-align:center;padding:2.4rem;color:var(--muted)">No transfers match this filter.</td></tr>`;
+  }
+  ["tlSearch","tlShipped","tlPosted"].forEach(id=>document.getElementById(id).addEventListener("input",draw));
+  document.getElementById("tlGet").addEventListener("click",draw);
+  draw();
+}
+
+function renderSavedFiles(){
+  const byDate={};
+  [...orders].sort((a,b)=>b.date.localeCompare(a.date)).forEach(o=>{
+    (byDate[o.date]=byDate[o.date]||[]).push(o);
+  });
+  work.innerHTML=`<section class="view active">
+    <div class="panel"><h2>Saved Files — Date Wise</h2>
+    <p style="color:var(--muted);margin-top:0">Har date ki saved PO / TO files. Kisi file par click karo, receiving screen open ho jayegi.</p></div>
+    ${Object.entries(byDate).map(([date,dayOrders])=>`
+      <div class="panel"><h2>${date}</h2>
+      <div class="table-wrap" style="min-height:0"><table>
+        <thead><tr><th>File / Order No</th><th>Type</th><th>Vendor / From</th><th>Warehouse / To</th><th>Status</th><th>Items</th><th>Received</th><th>Amount (PKR)</th></tr></thead>
+        <tbody>${dayOrders.map(o=>{
+          const ordered=o.lines.reduce((s,l)=>s+l.qtyOrdered,0);
+          const received=o.lines.reduce((s,l)=>s+Math.min(l.qtyReceived,l.qtyOrdered),0);
+          const pct=ordered?Math.round(received/ordered*100):0;
+          const amount=o.lines.reduce((s,l)=>s+l.price*l.qtyOrdered,0);
+          return `<tr style="cursor:pointer" onclick="show('${o.kind==="PO"?"po-rec":"to-rec"}')">
+            <td><b>${o.id}</b></td><td>${o.kind}</td><td>${o.from}</td><td>${o.to}</td><td>${o.status}</td>
+            <td>${o.lines.length}</td><td>${pct}%</td><td>${fmt2(amount)}</td></tr>`;
+        }).join("")}</tbody></table></div></div>`).join("")}
+  </section>`;
+}
+function renderReports(){
+  const total=orders.reduce((s,o)=>s+o.lines.reduce((x,l)=>x+l.price*l.qtyOrdered,0),0);
+  const byVendor={};
+  orders.forEach(o=>{
+    const e=byVendor[o.from]=byVendor[o.from]||{orders:0,amount:0};
+    e.orders++;e.amount+=o.lines.reduce((s,l)=>s+l.price*l.qtyOrdered,0);
+  });
+  work.innerHTML=`<section class="view active">
+    <div class="panel"><h2>Reports</h2><div class="form-grid">
+      <div class="field"><label>Total Orders</label><input value="${orders.length}" readonly></div>
+      <div class="field"><label>Purchase Orders</label><input value="${orders.filter(o=>o.kind==="PO").length}" readonly></div>
+      <div class="field"><label>Transfer Orders</label><input value="${orders.filter(o=>o.kind==="TO").length}" readonly></div>
+      <div class="field"><label>Total Amount (PKR)</label><input value="${fmt2(total)}" readonly></div>
+    </div></div>
+    <div class="panel"><h2>Vendor Report</h2>
+      <div class="table-wrap" style="min-height:0"><table>
+      <thead><tr><th>Vendor / From</th><th>Orders</th><th>Amount (PKR)</th></tr></thead>
+      <tbody>${Object.entries(byVendor).map(([v,d])=>`<tr><td>${v}</td><td>${d.orders}</td><td>${fmt2(d.amount)}</td></tr>`).join("")}</tbody>
+      </table></div></div>
+    <div class="panel"><h2>Receiving Report</h2>
+      <div class="table-wrap" style="min-height:0"><table>
+      <thead><tr><th>Order No</th><th>Date</th><th>Status</th><th>Received</th></tr></thead>
+      <tbody>${orders.map(o=>{
+        const ordered=o.lines.reduce((s,l)=>s+l.qtyOrdered,0);
+        const received=o.lines.reduce((s,l)=>s+Math.min(l.qtyReceived,l.qtyOrdered),0);
+        return `<tr><td>${o.id}</td><td>${o.date}</td><td>${o.status}</td><td>${ordered?Math.round(received/ordered*100):0}%</td></tr>`;
+      }).join("")}</tbody></table></div></div>
+  </section>`;
+}
+document.getElementById("backBtn").addEventListener("click",()=>{
+  if(navIndex<=0)return;navIndex--;show(navHistory[navIndex],true);
+});
+document.getElementById("forwardBtn").addEventListener("click",()=>{
+  if(navIndex>=navHistory.length-1)return;navIndex++;show(navHistory[navIndex],true);
+});
+document.getElementById("autoGenToggle").addEventListener("change",e=>{
+  autoGenerate=e.target.checked;
+  if(currentView==="gen-po"||currentView==="gen-to")show(currentView,true);
+});
+const menubar=document.getElementById("menubar");
+menubar.addEventListener("click",e=>{
+  const menuBtn=e.target.closest("[data-menu]");
+  const navBtn=e.target.closest("[data-nav]");
+  if(menuBtn){
+    const dd=document.getElementById(menuBtn.dataset.menu);
+    const wasOpen=dd.classList.contains("show");
+    menubar.querySelectorAll(".dropdown").forEach(d=>d.classList.remove("show"));
+    menubar.querySelectorAll("[data-menu]").forEach(b=>b.classList.remove("active"));
+    if(!wasOpen){dd.classList.add("show");menuBtn.classList.add("active");}
+    return;
+  }
+  if(navBtn){
+    menubar.querySelectorAll(".dropdown").forEach(d=>d.classList.remove("show"));
+    show(navBtn.dataset.nav);
+  }
+});
+document.getElementById("menuPrint").addEventListener("click",()=>window.print());
+document.addEventListener("click",e=>{
+  if(!e.target.closest("#menubar")){
+    menubar.querySelectorAll(".dropdown").forEach(d=>d.classList.remove("show"));
+    menubar.querySelectorAll("[data-menu]").forEach(b=>b.classList.remove("active"));
+  }
+});
+show("home");
+
+
+/* ===== Window buttons: minimize / maximize-restore / close ===== */
+(function(){
+  const win=document.querySelector(".window");
+  const taskbar=document.getElementById("taskbar");
+  const closed=document.getElementById("closedScreen");
+  let minimized=false;
+  function minimize(){minimized=true;win.style.visibility="hidden";taskbar.classList.add("show");}
+  function restore(){minimized=false;win.style.visibility="";taskbar.classList.remove("show");}
+  async function toggleMax(){
+    try{
+      if(document.fullscreenElement){await document.exitFullscreen();document.body.classList.add("window-restored");}
+      else if(document.body.classList.contains("window-restored")&&!document.fullscreenElement){
+        document.body.classList.remove("window-restored");
+        await document.documentElement.requestFullscreen().catch(()=>{});
+      }else{
+        await document.documentElement.requestFullscreen();
+        document.body.classList.remove("window-restored");
+      }
+    }catch(e){document.body.classList.toggle("window-restored");}
+  }
+  document.querySelectorAll("[data-win='min']").forEach(b=>b.addEventListener("click",minimize));
+  document.querySelectorAll("[data-win='max']").forEach(b=>b.addEventListener("click",toggleMax));
+  document.querySelectorAll("[data-win='close']").forEach(b=>b.addEventListener("click",()=>{
+    restore();win.style.visibility="hidden";closed.classList.add("show");
+  }));
+  document.getElementById("taskbarRestore").addEventListener("click",restore);
+  document.getElementById("reopenBtn").addEventListener("click",()=>{
+    closed.classList.remove("show");win.style.visibility="";
+  });
+})();
+
+</script>
+
+<div id="taskbar"><b>Vx70 Control</b><span style="opacity:.8">minimized</span>
+  <button class="btn" id="taskbarRestore" style="margin-left:auto">Restore</button></div>
+<div id="closedScreen"><div><h1 style="font-weight:300;font-size:2.6rem;margin:0 0 .5rem">Vx70 <b>Control</b></h1>
+  <p>Software band kar diya gaya hai.</p>
+  <button class="btn primary" id="reopenBtn">Open Vx70 Control Again</button></div></div>
+</body>
+</html>
